@@ -1,0 +1,47 @@
+RefreshIndicator(
+        backgroundColor: Theme.of(context).primaryColor,
+        color: white,
+        onRefresh: () async {
+          await state.getDashboardData();
+          state.dokumenNearData.clear();
+          await state.getDokumenNearExpiry();
+        },
+        child: CustomScrollView(
+          physics: BouncingScrollPhysics(),
+          slivers: [
+            appbar(context),
+            dokumenAnalytic(context),
+            dokumenStatus(context),
+            dokumenNearExpiry(context),
+          ],
+        ),
+      ),
+
+
+       ListView.builder(
+              controller: state.scrollController,
+              padding: EdgeInsets.only(
+                top: ScaleSize.scale(context, 10),
+                right: ScaleSize.scale(context, 10),
+                left: ScaleSize.scale(context, 10),
+              ),
+              itemCount: state.listDokumenData.length,
+              itemBuilder: (context, index) {
+                final data = state.listDokumenData[index];
+                return CardListData(
+                  title: '${data?.perusahaan}',
+                  status: '${data?.status}',
+                  createdAt: '${data?.createdAt}',
+                  label: '${data?.kapal}',
+                  subtitle:
+                      "jenis dokumen ${data?.jenisDokumen}. tempat penerbitan ${data?.tempatPenerbitan}",
+                  icon: IconEnums.folder,
+                  color: data?.status == 'uptodate'
+                      ? Theme.of(context).hoverColor
+                      : data?.status == 'near expiry'
+                      ? Theme.of(context).canvasColor
+                      : Theme.of(context).focusColor,
+                  action: () => Get.toNamed(RouteName.dokumenDetail, arguments: data?.id),
+                );
+              },
+            ),

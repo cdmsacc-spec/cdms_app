@@ -1,0 +1,104 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+import '../../../service/api/api.dart';
+import '../../model/api_response_model.dart';
+import '../../model/dashboard_dokumen_model.dart';
+import '../../model/dokumen_model.dart';
+import '../../model/pagination_model.dart';
+
+abstract class DokumenDatasource {
+  Future<DashboardDokumenModel> dashboard(String? authToken);
+  Future<ApiResponse<List<DokumenModel?>>> list(String? authToken, int? page, String? status);
+  Future<DokumenModel> detail(String? authToken, String id);
+}
+
+class DokumenDatasourceImpl implements DokumenDatasource {
+  var statusCode = 0;
+
+  @override
+  Future<DokumenModel> detail(String? authToken, String id) async {
+    try {
+      final url = Uri.parse('$api/dokumen/detail');
+      final response = await http.post(
+        url,
+        headers: {"Authorization": "Bearer $authToken", "Accept": "application/json"},
+        body: {'id': id},
+      );
+
+      statusCode = response.statusCode;
+      if (statusCode != 200) {
+        throw Exception(statusCode);
+      } else {
+        final data = json.decode(response.body);
+        if (data['success'] == false) {
+          throw Exception(data['message']);
+        } else {
+          return DokumenModel.fromJson(data['data']);
+        }
+      }
+    } catch (e) {
+      throw Exception(e);
+    }
+  }
+
+  @override
+  Future<ApiResponse<List<DokumenModel?>>> list(
+    String? authToken,
+    int? page,
+    String? status,
+  ) async {
+    try {
+      final url = Uri.parse('$api/dokumen/show?page=$page');
+      final response = await http.post(
+        url,
+        headers: {"Authorization": "Bearer $authToken", "Accept": "application/json"},
+        body: {'status': status ?? ''},
+      );
+
+      statusCode = response.statusCode;
+      if (statusCode != 200) {
+        throw Exception(statusCode);
+      } else {
+        final decode = json.decode(response.body);
+        if (decode['success'] == false) {
+          throw Exception(decode['message']);
+        } else {
+          final data = List.from(
+            decode['data']['data'],
+          ).map((e) => DokumenModel.fromJson(e)).toList();
+
+          final pagination = PaginationModel.fromJson(decode['data']);
+          return ApiResponse(data: data, pagination: pagination);
+        }
+      }
+    } catch (e) {
+      throw Exception(e);
+    }
+  }
+
+  @override
+  Future<DashboardDokumenModel> dashboard(String? authToken) async {
+    try {
+      final url = Uri.parse('$api/dokumen/dashboard');
+      final response = await http.post(
+        url,
+        headers: {"Authorization": "Bearer $authToken", "Accept": "application/json"},
+      );
+
+      statusCode = response.statusCode;
+      if (statusCode != 200) {
+        throw Exception(statusCode);
+      } else {
+        final data = json.decode(response.body);
+        if (data['success'] == false) {
+          throw Exception(data['message']);
+        } else {
+          return DashboardDokumenModel.fromJson(data['data']);
+        }
+      }
+    } catch (e) {
+      throw Exception(e);
+    }
+  }
+}

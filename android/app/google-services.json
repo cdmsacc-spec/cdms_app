@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "93137241714",
+    "project_id": "dms-app-a4264",
+    "storage_bucket": "dms-app-a4264.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:93137241714:android:d198707f0637af0770e4eb",
+        "android_client_info": {
+          "package_name": "com.dms.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD2shaJFTRJdEcOjSjj1A0gn9Kt7BlgGL0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
